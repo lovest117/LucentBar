@@ -24,19 +24,29 @@ if errorlevel 1 exit /b 1
 if not exist "build" mkdir "build"
 if not exist "build\obj" mkdir "build\obj"
 
-rem Text-only mirrors store the icon as base64; decode it when the binary is absent.
-if not exist "resources\app.ico" (
-  if exist "resources\app.ico.b64" (
-    certutil -decode "resources\app.ico.b64" "resources\app.ico" >nul
-    if errorlevel 1 (
-      echo [build] failed to decode resources\app.ico.b64
-      exit /b 1
-    )
-  ) else (
-    echo [build] missing resources\app.ico
-    exit /b 1
-  )
+rem Text-only mirrors store the icon as split base64; decode it when the binary is absent.
+if exist "resources\app.ico" goto :icon_ready
+if exist "resources\app.ico.b64" goto :decode_icon_single
+if not exist "resources\app.ico.b64.part1" (
+  echo [build] missing resources\app.ico
+  exit /b 1
 )
+type "resources\app.ico.b64.part1" "resources\app.ico.b64.part2" "resources\app.ico.b64.part3" "resources\app.ico.b64.part4" "resources\app.ico.b64.part5" "resources\app.ico.b64.part6" > "build\app_icon.b64"
+certutil -decode "build\app_icon.b64" "resources\app.ico" >nul
+if errorlevel 1 (
+  del "build\app_icon.b64" >nul 2>nul
+  echo [build] failed to decode resources\app.ico.b64.part*
+  exit /b 1
+)
+del "build\app_icon.b64" >nul 2>nul
+goto :icon_ready
+:decode_icon_single
+certutil -decode "resources\app.ico.b64" "resources\app.ico" >nul
+if errorlevel 1 (
+  echo [build] failed to decode resources\app.ico.b64
+  exit /b 1
+)
+:icon_ready
 
 rc.exe /nologo /fo "build\app.res" "resources\app.rc"
 if errorlevel 1 exit /b 1
