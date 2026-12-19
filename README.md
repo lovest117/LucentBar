@@ -106,7 +106,7 @@ build.bat
 
 脚本会通过 `vswhere` 定位 Visual Studio Build Tools，调用 `vcvars64.bat`，编译资源与 5 个 C++ 源文件，以静态 CRT（`/MT`）和 LTCG 链接，在根目录生成 `LucentBar.exe`。
 
-- 图标资源以文本形式保存为 `resources/app.ico.b64`；`build.bat` 会在 `resources/app.ico` 不存在时用系统自带的 `certutil` 自动解码生成。
+- 图标资源以六段 base64 文本保存为 `resources/app.ico.b64.part1` … `part6`；`build.bat` 会在 `resources/app.ico` 不存在时用系统自带的 `certutil` 自动拼接并解码生成。
 - 链接的库均为 Windows 系统库：`user32 gdi32 advapi32 shell32 comdlg32 dwmapi msimg32 gdiplus oleacc oleaut32 ole32 uuid`。
 - 请先退出正在运行的程序再重新构建。
 
@@ -130,7 +130,7 @@ LucentBar/
 │  ├─ app.rc                  图标、清单与 VERSIONINFO
 │  ├─ app.manifest            Per-Monitor V2 清单
 │  ├─ resource.h
-│  └─ app.ico.b64             图标资源的 base64 文本（构建时解码为 app.ico）
+│  └─ app.ico.b64.part1..6     图标资源的分段 base64 文本（构建时解码为 app.ico）
 └─ docs/
    ├─ ARCHITECTURE.md         架构、上游对照与平台实现说明
    ├─ TEST_PLAN.md            验收与测试方案
@@ -147,7 +147,7 @@ LucentBar/
 - 深色图标切换使用同步 `SendMessageTimeout` 广播，桌面有响应缓慢的顶层窗口时可能耗时更久；实测带主题恢复的干净退出约 2.3–3.0 秒，无主题恢复约 0.3 秒。
 - 强制结束进程不会执行退出恢复：透明效果与深色图标覆盖可能短暂残留；下次启动会按 `LucentBar.theme` 自愈深色图标状态，透明效果在下次正常退出时恢复。
 - 设置窗可见时 Working Set 包含共享系统 DLL 页与绘制缓存，会高于隐藏稳态；常驻隐藏口径 ≤ 10 MB。
-- DPI 缩放通过进程内 `WM_DPICHANGED` 装置验证 100%/125%/150% × 中英文布局；真实系统缩放切换、自定义颜色对话框的自动化交互与重启电脑自启未列入本轮自动化验证。
+- DPI 缩放通过进程内 `WM_DPICHANGED` 装置验证 100%/125/150% × 中英文布局；真实系统缩放切换、自定义颜色对话框的自动化交互与重启电脑自启未列入本轮自动化验证。
 - 最新构建（2026-12-19 19:29）回归了三模式、居中、设置窗三行布局、深色图标阈值与外部值尊重、自启迁移和干净退出；Explorer 重启与分辨率切换沿用上一轮已验证实现，未在最新构建重跑。
 
 ## 许可与致谢
