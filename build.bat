@@ -24,26 +24,15 @@ if errorlevel 1 exit /b 1
 if not exist "build" mkdir "build"
 if not exist "build\obj" mkdir "build\obj"
 
-rem Text-only mirrors store the icon as split base64; decode it when the binary is absent.
+rem Generate the icon at build time when the binary is absent (text-only repo friendly).
 if exist "resources\app.ico" goto :icon_ready
-if exist "resources\app.ico.b64" goto :decode_icon_single
-if not exist "resources\app.ico.b64.part1" (
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "resources\make_icon.ps1" -Out "resources\app.ico"
+if errorlevel 1 (
+  echo [build] failed to generate resources\app.ico
+  exit /b 1
+)
+if not exist "resources\app.ico" (
   echo [build] missing resources\app.ico
-  exit /b 1
-)
-type "resources\app.ico.b64.part1" "resources\app.ico.b64.part2" "resources\app.ico.b64.part3" "resources\app.ico.b64.part4" "resources\app.ico.b64.part5" "resources\app.ico.b64.part6" > "build\app_icon.b64"
-certutil -decode "build\app_icon.b64" "resources\app.ico" >nul
-if errorlevel 1 (
-  del "build\app_icon.b64" >nul 2>nul
-  echo [build] failed to decode resources\app.ico.b64.part*
-  exit /b 1
-)
-del "build\app_icon.b64" >nul 2>nul
-goto :icon_ready
-:decode_icon_single
-certutil -decode "resources\app.ico.b64" "resources\app.ico" >nul
-if errorlevel 1 (
-  echo [build] failed to decode resources\app.ico.b64
   exit /b 1
 )
 :icon_ready
