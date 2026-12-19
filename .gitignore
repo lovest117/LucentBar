@@ -1,0 +1,27 @@
+# Build intermediates and outputs
+/build/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+
+# Runtime configuration and theme-override marker
+/LucentBar.ini
+/LucentBar.theme
+
+# Decoded from resources/app.ico.b64 by build.bat
+/resources/app.ico
+
+# Local upstream reference checkouts and dev-only evidence/probes
+/vendor/
+/tools/
+
+# Editor / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
