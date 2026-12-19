@@ -22,7 +22,7 @@ LucentBar 是一个面向 Windows 10 的轻量任务栏美化工具，解决两�
 - **托盘菜单**：左键单击打开设置；右键菜单可切换三种模式、居中、开机自启、打开设置、切换语言、退出。
 - **中英双语**：简体中文 / English 一键切换并持久化。
 - **绿色单 exe + 开机自启**：约 234 KiB，静态 CRT，仅依赖 Windows 系统 DLL（含系统自带 `gdiplus.dll`）；自启写入当前用户 `Run` 键并使用 `--autostart` 静默驻留托盘。
-- **体积与内存**：最终构建 239,616 字节（约 234 KiB）；实测隐藏稳态 Working Set 约 2 MB、Private 约 3.7 MB，空闲 CPU 约单核 0.6%（Win10 19044 / 2560×1440 @125% 环境实测）。
+- **体积与内存**：实测最终构建 239,616 字节（约 234 KiB；仓库通过脚本生成紧凑图标，构建体积略小，均远低于 2 MB）；实测隐藏稳态 Working Set 约 2–3.7 MB、Private 约 3.6–3.7 MB，空闲 CPU 约单核 0.6%（Win10 19044 / 2560×1440 @125% 环境实测）。
 - **稳定性**：Explorer 重启后重新挂载、DPI/分辨率变化响应、任务栏重建、图标增减重排、启动时序容错、单实例互斥；系统「透明效果」设置在运行期间守护并在退出时恢复。
 
 ## 系统要求
@@ -106,7 +106,7 @@ build.bat
 
 脚本会通过 `vswhere` 定位 Visual Studio Build Tools，调用 `vcvars64.bat`，编译资源与 5 个 C++ 源文件，以静态 CRT（`/MT`）和 LTCG 链接，在根目录生成 `LucentBar.exe`。
 
-- 图标资源以六段 base64 文本保存为 `resources/app.ico.b64.part1` … `part6`；`build.bat` 会在 `resources/app.ico` 不存在时用系统自带的 `certutil` 自动拼接并解码生成。
+- 为保持仓库文本化，`resources/app.ico` 不在仓库中；`build.bat` 会在其不存在时调用 `resources/make_icon.ps1`（Windows PowerShell + 系统自带 `System.Drawing`，无第三方依赖）生成 PNG 压缩的多尺寸 ICO，再继续编译。
 - 链接的库均为 Windows 系统库：`user32 gdi32 advapi32 shell32 comdlg32 dwmapi msimg32 gdiplus oleacc oleaut32 ole32 uuid`。
 - 请先退出正在运行的程序再重新构建。
 
@@ -130,7 +130,7 @@ LucentBar/
 │  ├─ app.rc                  图标、清单与 VERSIONINFO
 │  ├─ app.manifest            Per-Monitor V2 清单
 │  ├─ resource.h
-│  └─ app.ico.b64.part1..6     图标资源的分段 base64 文本（构建时解码为 app.ico）
+│  └─ make_icon.ps1           构建时生成 app.ico 的脚本（无第三方依赖）
 └─ docs/
    ├─ ARCHITECTURE.md         架构、上游对照与平台实现说明
    ├─ TEST_PLAN.md            验收与测试方案
