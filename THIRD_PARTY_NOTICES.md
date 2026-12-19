@@ -74,11 +74,11 @@ SOFTWARE.
   during development and are not included in this repository; they are not
   compiled into `LucentBar.exe`. Fetch the commits linked above if you want to
   diff the port against upstream.
-- `resources/app.ico` is committed as split base64 text
-  (`resources/app.ico.b64.part1` … `part6`) so the repository can be mirrored
-  through text-only tooling; `build.bat` concatenates and decodes the parts to
-  `resources/app.ico` automatically before invoking `rc.exe`. The icon is
-  pre-generated and Pillow is not required to build.
+- `resources/app.ico` is generated at build time by `resources/make_icon.ps1`
+  (Windows PowerShell + built-in `System.Drawing`, no third-party dependency)
+  when the binary icon is absent, so the public repository can stay text-only.
+  The generated icon is a PNG-compressed multi-size ICO; it is not part of the
+  runtime and requires no additional download.
 - No Microsoft Store, MSIX, auto-update or third-party runtime DLL is bundled.
   The executable links only against Windows system DLLs (`user32`, `gdi32`,
   `advapi32`, `shell32`, `comdlg32`, `dwmapi`, `msimg32`, `oleacc`, `oleaut32`,
